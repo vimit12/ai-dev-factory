@@ -1,0 +1,18 @@
+services:
+  ai-dev-factory:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: ai-dev-factory
+
+    ports:
+      - "8501:8501"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./generated:/app/generated
+
+    restart: unless-stopped
