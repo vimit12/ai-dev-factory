@@ -1,0 +1,26 @@
+[project]
+name = "ai-dev-factory"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Vimit",email = "pihu1212@hotmail.com"}
+]
+readme = "README.md"
+
+dependencies = [
+    "langchain (>=1.5.2,<2.0.0)",
+    "langchain-openai (>=1.8.7,<2.0.0)",
+    "pydantic (>=2.14.4,<3.0.0)",
+    "python-dotenv (>=1.2.4,<2.0.0)",
+    "langgraph (>=1.2.25,<2.0.0)"
+]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
