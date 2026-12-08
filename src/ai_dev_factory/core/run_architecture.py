@@ -1,16 +1,16 @@
 from ai_dev_factory.chains.architecture_generation import (
-    architecture_chain,
+    get_architecture_chain,
 )
 
 
 def generate_architecture(
     requirement_analysis: dict,
     clarification_responses: dict,
+    feedback: str = "",
 ):
-
-    architecture = architecture_chain.invoke({
+    chain = get_architecture_chain()
+    return chain.invoke({
         "requirement_analysis": requirement_analysis,
         "clarification_responses": clarification_responses,
+        "feedback": feedback or "None",
     })
-
-    return architecture

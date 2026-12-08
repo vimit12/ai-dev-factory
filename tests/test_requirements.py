@@ -34,8 +34,9 @@ def test_invalid_priority():
 
 def test_empty_requirement_analysis():
 
-    result = RequirementAnalysis()
+    result = RequirementAnalysis(project_name="Test Project")
 
+    assert result.project_name == "Test Project"
     assert result.functional_requirements == []
     assert result.non_functional_requirements == []
     assert result.business_rules == []

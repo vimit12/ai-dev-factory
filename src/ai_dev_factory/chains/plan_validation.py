@@ -3,7 +3,6 @@ from collections import Counter
 from ai_dev_factory.schemas.implementation_plan import (
     ImplementationPlan,
 )
-
 from ai_dev_factory.schemas.requirements import (
     RequirementAnalysis,
 )
@@ -79,14 +78,16 @@ def validate_implementation_plan(
             issues.append("Circular task dependency detected.")
             break
 
-    # 4. Requirement traceability
-    valid_requirement_ids = {
+    # 4. Requirement traceability (FR, NFR, and BR are all valid references)
+    required_ids = {
         requirement.id
         for requirement in (
             analysis.functional_requirements
             + analysis.non_functional_requirements
         )
     }
+    business_rule_ids = {rule.id for rule in analysis.business_rules}
+    valid_requirement_ids = required_ids | business_rule_ids
 
     covered_requirements = set()
 
@@ -103,7 +104,7 @@ def validate_implementation_plan(
             covered_requirements.add(requirement_id)
 
     missing_requirements = (
-        valid_requirement_ids - covered_requirements
+        required_ids - covered_requirements
     )
 
     for requirement_id in missing_requirements:

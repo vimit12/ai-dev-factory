@@ -1,7 +1,6 @@
 from ai_dev_factory.chains.implementation_planning import (
-    implementation_planning_chain,
+    get_implementation_planning_chain,
 )
-
 from ai_dev_factory.chains.plan_validation import (
     validate_implementation_plan,
 )
@@ -11,8 +10,7 @@ def generate_implementation_plan(
     requirement_analysis,
     architecture,
 ):
-
-    plan = implementation_planning_chain.invoke({
+    plan = get_implementation_planning_chain().invoke({
         "requirement_analysis": (
             requirement_analysis.model_dump_json(indent=2)
         ),

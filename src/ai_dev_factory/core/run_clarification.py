@@ -4,10 +4,15 @@ from ai_dev_factory.core.clarification_graph import (
     clarification_graph,
 )
 
+DEFAULT_ASSUMPTION_NOTE = (
+    "No human answer provided; proceed with a safe, standard default assumption."
+)
+
 
 def run_clarification(
     requirement_analysis: dict,
     semantic_validation: dict,
+    auto_assume: bool = False,
 ):
 
     config = {
@@ -33,16 +38,22 @@ def run_clarification(
     if "__interrupt__" in result:
 
         interrupt_data = result["__interrupt__"][0].value
-
-        print("\n========== CLARIFICATION REQUIRED ==========\n")
-
         questions = interrupt_data["questions"]
-
         responses = {}
 
-        for question in questions:
-            print(f"\nQuestion: {question}")
-            responses[question] = input("Your answer: ")
+        if auto_assume:
+            for question in questions:
+                responses[question] = DEFAULT_ASSUMPTION_NOTE
+        else:
+            print("\n========== CLARIFICATION REQUIRED ==========\n")
+            print("(Press Enter on any question to let the factory choose a safe default assumption.)")
+            for question in questions:
+                print(f"\nQuestion: {question}")
+                try:
+                    answer = input("Your answer: ").strip()
+                except EOFError:
+                    answer = ""
+                responses[question] = answer or DEFAULT_ASSUMPTION_NOTE
 
         # Resume workflow
         result = clarification_graph.invoke(

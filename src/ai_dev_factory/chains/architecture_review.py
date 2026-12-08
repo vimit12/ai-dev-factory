@@ -1,11 +1,9 @@
 from langchain_core.prompts import ChatPromptTemplate
 
 from ai_dev_factory.models.llm import get_llm
-
 from ai_dev_factory.schemas.architecture_review import (
     ArchitectureReview,
 )
-
 
 prompt = ChatPromptTemplate.from_messages([
     (
@@ -15,32 +13,27 @@ prompt = ChatPromptTemplate.from_messages([
         an architecture design review.
 
         Evaluate the proposed architecture against the
-        original business requirements.
+        original business requirements and scope.
 
         Review the following areas:
 
-        1. Requirement coverage.
-        2. Component responsibilities.
-        3. Database design.
-        4. API design.
-        5. Authentication and authorization.
-        6. AWS integration architecture.
-        7. Credit accounting and transaction safety.
-        8. Error handling and reliability.
-        9. Security risks.
-        10. Maintainability and complexity.
+        1. Requirement coverage and scope alignment (no overengineering).
+        2. Component responsibilities and testability.
+        3. External service integrations (only those required).
+        4. Authentication, authorization, and secret handling.
+        5. Error handling and reliability.
+        6. Security risks, maintainability, and clarity of assumptions.
 
         Important rules:
 
-        - Do not invent requirements.
-        - Identify missing architectural capabilities.
-        - Explain why each finding matters.
-        - Reference requirement IDs wherever possible.
+        - Do not invent requirements or demand databases/APIs/services that
+          are outside the project scope.
+        - Treat explicit, safe engineering assumptions for ambiguous
+          requirements as acceptable unless they contradict stated rules or
+          introduce critical security/data-integrity flaws.
+        - Explain why each finding matters and reference requirement IDs.
         - Distinguish critical problems from minor improvements.
-        - Do not approve an architecture with unresolved
-          critical security or data-integrity issues.
         - Do not modify the proposed architecture.
-        - Be specific and avoid generic recommendations.
 
         Approval recommendation must be one of:
 
@@ -64,8 +57,6 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 
-structured_llm = get_llm().with_structured_output(
-    ArchitectureReview
-)
-
-architecture_review_chain = prompt | structured_llm
+def get_architecture_review_chain():
+    structured_llm = get_llm().with_structured_output(ArchitectureReview)
+    return prompt | structured_llm

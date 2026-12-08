@@ -1,11 +1,9 @@
 from langchain_core.prompts import ChatPromptTemplate
 
 from ai_dev_factory.models.llm import get_llm
-
 from ai_dev_factory.schemas.architecture import (
     SoftwareArchitecture,
 )
-
 
 prompt = ChatPromptTemplate.from_messages([
     (
@@ -18,31 +16,30 @@ prompt = ChatPromptTemplate.from_messages([
 
         Architecture guidelines:
 
-        1. Design modular and maintainable components.
-        2. Separate business logic from infrastructure integrations.
-        3. Define clear responsibilities for every component.
-        4. Design appropriate database entities.
-        5. Define REST API endpoints.
-        6. Identify external service integrations.
-        7. Consider authentication and authorization.
-        8. Consider security, reliability and failure handling.
-        9. Identify technical risks and mitigation strategies.
-        10. Maintain traceability to original requirement IDs.
+        1. Match the complexity of the architecture to the scope of the requirements
+           (e.g., use a simple CLI module for standalone scripts; only include
+           web APIs, databases, or multi-tier services when required).
+        2. Design modular and maintainable components with clear responsibilities.
+        3. Separate business logic from infrastructure/AWS SDK integrations so
+           external calls can be unit-tested with mocks.
+        4. Identify external service integrations, authentication/authorization,
+           security, reliability, and failure handling.
+        5. Identify technical risks and mitigation strategies.
+        6. Maintain traceability to original requirement IDs (FR-* and NFR-*).
 
-        Important constraints:
+        Handling ambiguity:
 
         - Do not invent business requirements.
-        - Do not silently resolve unresolved ambiguities.
-        - Record assumptions explicitly.
-        - If an architectural decision depends on missing information,
-          record it as an unresolved question.
+        - If any requirement is ambiguous or human clarification was skipped or
+          incomplete, DO NOT block or leave design decisions undecided.
+        - Make sensible, conservative engineering assumptions so the system can
+          still be implemented and tested cleanly, and record every assumption
+          explicitly in the `assumptions` list.
+        - Keep `unresolved_questions` empty unless an issue truly cannot be
+          resolved with a safe default assumption.
         - Prefer simple architecture over unnecessary complexity.
-        - Do not introduce microservices unless justified.
-        - Keep AWS operations behind a provider/service abstraction.
-        - Do not store long-lived AWS credentials.
-        - Separate application credits from actual AWS billing.
-
-        The initial application uses FastAPI, PostgreSQL and Boto3.
+        - Keep external cloud operations behind a provider/service abstraction.
+        - Never store or hardcode long-lived credentials.
         """
     ),
     (
@@ -55,15 +52,15 @@ prompt = ChatPromptTemplate.from_messages([
 
         HUMAN CLARIFICATION RESPONSES:
         {clarification_responses}
+
+        PREVIOUS REVIEW OR HUMAN FEEDBACK (if any):
+        {feedback}
         """
     )
 ])
 
 
-llm = get_llm()
-
-structured_llm = llm.with_structured_output(
-    SoftwareArchitecture
-)
-
-architecture_chain = prompt | structured_llm
+def get_architecture_chain():
+    llm = get_llm()
+    structured_llm = llm.with_structured_output(SoftwareArchitecture)
+    return prompt | structured_llm

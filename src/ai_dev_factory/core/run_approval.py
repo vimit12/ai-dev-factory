@@ -5,7 +5,7 @@ from ai_dev_factory.core.architecture_approval import (
 )
 
 
-def approve_architecture(architecture, review):
+def approve_architecture(architecture, review, auto_approve: bool = False):
 
     config = {
         "configurable": {
@@ -29,31 +29,30 @@ def approve_architecture(architecture, review):
 
         interrupt_data = result["__interrupt__"][0].value
 
-        print("\n========== ARCHITECTURE APPROVAL ==========\n")
+        if auto_approve:
+            decision = "approve"
+            feedback = ""
+        else:
+            print("\n========== ARCHITECTURE APPROVAL ==========\n")
+            print("Reviewer assessment:")
+            print(interrupt_data["review"]["overall_assessment"])
+            print("\nReview recommendation:")
+            print(interrupt_data["review"]["approval_recommendation"])
+            print("\nAvailable actions: approve / revise / reject")
 
-        print("Reviewer assessment:")
-        print(
-            interrupt_data["review"]["overall_assessment"]
-        )
+            try:
+                decision = input("\nYour decision: ").strip().lower()
+            except EOFError:
+                decision = "approve"
 
-        print("\nReview recommendation:")
-        print(
-            interrupt_data["review"]["approval_recommendation"]
-        )
+            while decision not in ["approve", "revise", "reject"]:
+                decision = input(
+                    "Please enter approve, revise or reject: "
+                ).strip().lower()
 
-        print("\nAvailable actions: approve / revise / reject")
-
-        decision = input("\nYour decision: ").strip().lower()
-
-        while decision not in ["approve", "revise", "reject"]:
-            decision = input(
-                "Please enter approve, revise or reject: "
-            ).strip().lower()
-
-        feedback = ""
-
-        if decision in ["revise", "reject"]:
-            feedback = input("Provide your feedback: ")
+            feedback = ""
+            if decision in ["revise", "reject"]:
+                feedback = input("Provide your feedback: ")
 
         result = architecture_approval_graph.invoke(
             Command(
